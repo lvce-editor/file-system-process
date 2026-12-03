@@ -20,7 +20,11 @@ const setupWatcher = async (watcherId: number, uri: string, onChange: () => void
 }
 
 // TODO when socket closes, dispose file watcher for this socket
-export const watchFile = async (socket: any, watcherId: number, uri: string): Promise<void> => {
+interface WatchSocket {
+  readonly send: (message: Readonly<{ jsonrpc: '2.0'; method: string; params: readonly number[] }>) => void
+}
+
+export const watchFile = async (socket: WatchSocket, watcherId: number, uri: string): Promise<void> => {
   assertUri(uri)
   // TODO await promise?
   const onChange = (): void => {

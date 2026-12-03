@@ -109,10 +109,12 @@ test('serializes concurrent changes without losing entries', async () => {
   const writtenContents: string[] = []
   mockWriteFile.mockImplementation(async (_path: string, content: string) => {
     writtenContents.push(content)
-    if (writtenContents.length === 1) {
-      notifyFirstWrite()
-      await firstWrite
+    if (writtenContents.length !== 1) {
+      return
     }
+
+    notifyFirstWrite()
+    await firstWrite
   })
   FileHashCache.configure(cacheDirectory)
   await FileHashCache.ensureLoaded()

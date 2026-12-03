@@ -171,16 +171,7 @@ export const appendFile = async (uri: string, content: string): Promise<void> =>
 }
 
 const isOkayToRemove = (path: string): boolean => {
-  if (path === '/') {
-    return false
-  }
-  if (path === '~') {
-    return false
-  }
-  if (path === os.homedir()) {
-    return false
-  }
-  return true
+  return !(path === '/' || path === '~' || path === os.homedir())
 }
 
 export const remove = async (uri: string): Promise<void> => {
@@ -217,14 +208,19 @@ export const forceRemove = async (uri: string): Promise<void> => {
   }
 }
 
-const toPrettyDirent = (dirent: Readonly<Dirent>): unknown => {
+interface FileEntry {
+  readonly name: string
+  readonly type: number
+}
+
+const toPrettyDirent = (dirent: Readonly<Dirent>): FileEntry => {
   return {
     name: dirent.name,
     type: GetDirentType.getDirentType(dirent),
   }
 }
 
-export const readDirWithFileTypes = async (uri: string): Promise<readonly any[]> => {
+export const readDirWithFileTypes = async (uri: string): Promise<readonly FileEntry[]> => {
   try {
     assertUri(uri)
     const path = fileURLToPath(uri)
@@ -302,7 +298,7 @@ export const chmod = async (uri: string, permissions: Mode): Promise<void> => {
   await fs.chmod(path, permissions)
 }
 
-export const readJson = async (uri: string): Promise<any> => {
+export const readJson = async (uri: string): Promise<unknown> => {
   try {
     Assert.string(uri)
     assertUri(uri)

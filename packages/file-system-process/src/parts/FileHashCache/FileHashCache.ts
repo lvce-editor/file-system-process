@@ -116,10 +116,12 @@ export const set = (path: string, fingerprint: string, hash: string): void => {
     return
   }
   const oldestPath = state.entries.keys().next().value
-  if (oldestPath !== undefined) {
-    state.entries.delete(oldestPath)
-    state.revision++
+  if (oldestPath === undefined) {
+    return
   }
+
+  state.entries.delete(oldestPath)
+  state.revision++
 }
 
 export const remove = (path: string): void => {

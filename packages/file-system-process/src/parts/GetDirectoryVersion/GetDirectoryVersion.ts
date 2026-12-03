@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url'
 const namespace = randomUUID()
 const timestampResolutionWindow = 2000
 
-/** An opaque listing validator, or null when directory metadata is unsafe to cache. */
+/**
+An opaque listing validator, or null when directory metadata is unsafe to cache.
+*/
 export const getDirectoryVersion = async (uri: string): Promise<string | null> => {
   const path = fileURLToPath(uri)
   const stats = await fs.stat(path, { bigint: true })

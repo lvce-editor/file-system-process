@@ -1,25 +1,27 @@
+import type * as Fs from 'node:fs/promises'
 import { test, expect, jest } from '@jest/globals'
-import { constants } from 'node:fs'
+import { constants, type BigIntStats, type Dirent, type Stats } from 'node:fs'
 import { join } from 'node:path'
 
 // Mock functions
-const mockCp = jest.fn()
+const mockCp = jest.fn<typeof Fs.cp>()
 const mockAccess = jest.fn<(path: string, mode: number) => Promise<void>>()
-const mockReadFile = jest.fn()
-const mockWriteFile = jest.fn()
-const mockReaddir = jest.fn()
-const mockMkdir = jest.fn()
-const mockLstat = jest.fn()
-const mockRename = jest.fn()
-const mockStat = jest.fn()
-const mockChmod = jest.fn()
-const mockRm = jest.fn()
-const mockFileURLToPath = jest.fn()
+const mockReadFile = jest.fn<(path: string, encoding?: BufferEncoding) => Promise<string | Buffer>>()
+const mockWriteFile = jest.fn<(path: string, content: string, encoding?: BufferEncoding) => Promise<void>>()
+const mockReaddir =
+  jest.fn<(path: string, options: Readonly<{ withFileTypes: true }>) => Promise<readonly Omit<Dirent, 'parentPath'>[]>>()
+const mockMkdir = jest.fn<(path: string, options: Readonly<{ recursive: true }>) => Promise<void>>()
+const mockLstat = jest.fn<(path: string) => Promise<Pick<Stats, 'isDirectory' | 'isSymbolicLink'>>>()
+const mockRename = jest.fn<typeof Fs.rename>()
+const mockStat = jest.fn<(path: string) => Promise<Partial<Stats> | Partial<BigIntStats> | undefined>>()
+const mockChmod = jest.fn<typeof Fs.chmod>()
+const mockRm = jest.fn<typeof Fs.rm>()
+const mockFileURLToPath = jest.fn<(url: string) => string>()
 const mockHomedir = jest.fn()
-const mockTrash = jest.fn()
+const mockTrash = jest.fn<(path: string) => Promise<void>>()
 const mockIsEnoentError = jest.fn()
 const mockGetDirentType = jest.fn()
-const mockGetFolderSizeInternal = jest.fn()
+const mockGetFolderSizeInternal = jest.fn<(path: string) => Promise<number>>()
 
 // Setup all mocks at the top
 jest.unstable_mockModule('node:fs/promises', () => ({
@@ -62,7 +64,6 @@ jest.unstable_mockModule('../src/parts/GetFolderSizeInternal/GetFolderSizeIntern
 
 test('getFileSize returns the file size without reading its contents', async (): Promise<void> => {
   mockFileURLToPath.mockReturnValue('/test.txt')
-  // @ts-ignore
   mockStat.mockResolvedValue({ size: 1024 })
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
 
@@ -97,9 +98,7 @@ test('isReadonly should preserve unexpected errors', async (): Promise<void> => 
 })
 
 test('copy should copy files successfully', async (): Promise<void> => {
-  // @ts-ignore
   mockCp.mockResolvedValue(undefined)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -123,9 +122,7 @@ test('copy should throw error for invalid target URI', async (): Promise<void> =
 
 test('copy should handle same source and dest error', async (): Promise<void> => {
   const error = new Error('Invalid src or dest: cp returned EINVAL (src and dest cannot be the same)')
-  // @ts-ignore
   mockCp.mockRejectedValue(error)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -136,9 +133,7 @@ test('copy should handle same source and dest error', async (): Promise<void> =>
 
 test('readFile should read file successfully', async (): Promise<void> => {
   const content = 'file content'
-  // @ts-ignore
   mockReadFile.mockResolvedValue(content)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -151,9 +146,7 @@ test('readFile should read file successfully', async (): Promise<void> => {
 
 test('readFile should read file with custom encoding', async (): Promise<void> => {
   const content = Buffer.from('binary content')
-  // @ts-ignore
   mockReadFile.mockResolvedValue(content)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -163,11 +156,8 @@ test('readFile should read file with custom encoding', async (): Promise<void> =
 })
 
 test('getFileHash should return the sha256 hash', async (): Promise<void> => {
-  // @ts-ignore
   mockStat.mockResolvedValue({ ctimeNs: 5n, dev: 1n, ino: 2n, mtimeNs: 4n, size: 3n })
-  // @ts-ignore
   mockReadFile.mockResolvedValue(Buffer.from('file content'))
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -180,10 +170,8 @@ test('getFileHash should return the sha256 hash', async (): Promise<void> => {
 
 test('getFileHash should throw FileNotFoundError for missing file', async (): Promise<void> => {
   const error = new Error('ENOENT')
-  // @ts-ignore
   mockStat.mockRejectedValue(error)
   mockIsEnoentError.mockReturnValue(true)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -192,13 +180,10 @@ test('getFileHash should throw FileNotFoundError for missing file', async (): Pr
 })
 
 test('getFileHashes should return hashes in uri order and null for missing files', async (): Promise<void> => {
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
-  // @ts-ignore
   mockReadFile.mockImplementation(async (path: string) => {
     return Buffer.from(path)
   })
-  // @ts-ignore
   mockStat.mockImplementation(async (path: string) => {
     if (path === '/missing.txt') {
       throw new Error('ENOENT')
@@ -222,9 +207,7 @@ test('getFileHashes reuses persisted hashes after an in-memory cache reset', asy
   const cachePath = join(cacheDirectory, 'file-system-process', 'file-hashes-v1.json')
   let manifest = ''
   let sourceReads = 0
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
-  // @ts-ignore
   mockReadFile.mockImplementation(async (path: string) => {
     if (path === cachePath) {
       if (!manifest) {
@@ -235,15 +218,11 @@ test('getFileHashes reuses persisted hashes after an in-memory cache reset', asy
     sourceReads++
     return Buffer.from('export const value = 1')
   })
-  // @ts-ignore
   mockWriteFile.mockImplementation(async (_path: string, content: string) => {
     manifest = content
   })
-  // @ts-ignore
   mockMkdir.mockResolvedValue(undefined)
-  // @ts-ignore
   mockRename.mockResolvedValue(undefined)
-  // @ts-ignore
   mockStat.mockResolvedValue({ ctimeNs: 5n, dev: 1n, ino: 2n, mtimeNs: 4n, size: 22n })
   mockIsEnoentError.mockImplementation((error: unknown) => error instanceof Error && error.message === 'ENOENT')
   mockStat.mockClear()
@@ -263,9 +242,7 @@ test('getFileHashes reuses persisted hashes after an in-memory cache reset', asy
 
 test('getFileHash reuses a cached hash when file metadata is unchanged', async (): Promise<void> => {
   mockFileURLToPath.mockReturnValue('/cached-hash.txt')
-  // @ts-ignore
   mockStat.mockResolvedValue({ ctimeNs: 5n, dev: 1n, ino: 2n, mtimeNs: 4n, size: 3n })
-  // @ts-ignore
   mockReadFile.mockResolvedValue(Buffer.from('cached content'))
   mockReadFile.mockClear()
   mockStat.mockClear()
@@ -287,9 +264,7 @@ test('getFileHash reads the file again when metadata changes', async (): Promise
     { ctimeNs: 6n, dev: 1n, ino: 2n, mtimeNs: 5n, size: 4n },
     { ctimeNs: 6n, dev: 1n, ino: 2n, mtimeNs: 5n, size: 4n },
   ]
-  // @ts-ignore
   mockStat.mockImplementation(async () => stats.shift())
-  // @ts-ignore
   mockReadFile.mockResolvedValueOnce(Buffer.from('old')).mockResolvedValueOnce(Buffer.from('new'))
   mockReadFile.mockClear()
   mockStat.mockClear()
@@ -311,7 +286,6 @@ test.each(['dev', 'ino', 'size', 'mtimeNs', 'ctimeNs'] as const)(
     const changedStats = { ...initialStats, [field]: initialStats[field] + 1n }
     const stats = [initialStats, initialStats, changedStats, changedStats]
     mockStat.mockImplementation(async () => stats.shift())
-    // @ts-ignore
     mockReadFile.mockResolvedValueOnce(Buffer.from('old')).mockResolvedValueOnce(Buffer.from('new'))
     mockReadFile.mockClear()
     mockStat.mockClear()
@@ -334,7 +308,6 @@ test('getFileHash does not cache a hash when the file changes during the read', 
     { ctimeNs: 6n, dev: 1n, ino: 2n, mtimeNs: 5n, size: 4n },
   ]
   mockStat.mockImplementation(async () => stats.shift())
-  // @ts-ignore
   mockReadFile.mockResolvedValueOnce(Buffer.from('old')).mockResolvedValueOnce(Buffer.from('new'))
   mockReadFile.mockClear()
   mockStat.mockClear()
@@ -356,10 +329,8 @@ test('getFileHashes should reject a non-array input', async (): Promise<void> =>
 
 test('readFile should throw FileNotFoundError for missing file', async (): Promise<void> => {
   const error = new Error('ENOENT')
-  // @ts-ignore
   mockReadFile.mockRejectedValue(error)
   mockIsEnoentError.mockReturnValue(true)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -367,9 +338,7 @@ test('readFile should throw FileNotFoundError for missing file', async (): Promi
 })
 
 test('writeFile should write file successfully', async (): Promise<void> => {
-  // @ts-ignore
   mockWriteFile.mockResolvedValue(undefined)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -380,9 +349,7 @@ test('writeFile should write file successfully', async (): Promise<void> => {
 })
 
 test('writeFile should write file with custom encoding', async (): Promise<void> => {
-  // @ts-ignore
   mockWriteFile.mockResolvedValue(undefined)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -392,10 +359,8 @@ test('writeFile should write file with custom encoding', async (): Promise<void>
 })
 
 test('remove should remove file successfully', async (): Promise<void> => {
-  // @ts-ignore
   mockTrash.mockResolvedValue(undefined)
   mockHomedir.mockReturnValue('/home/user')
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -406,9 +371,7 @@ test('remove should remove file successfully', async (): Promise<void> => {
 })
 
 test('remove should not remove root directory', async (): Promise<void> => {
-  // @ts-ignore
-  const consoleSpy = jest.spyOn(console, 'warn').mockImplementation()
-  // @ts-ignore
+  const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -419,10 +382,8 @@ test('remove should not remove root directory', async (): Promise<void> => {
 })
 
 test('remove should not remove home directory', async (): Promise<void> => {
-  // @ts-ignore
-  const consoleSpy = jest.spyOn(console, 'warn').mockImplementation()
+  const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
   mockHomedir.mockReturnValue('/home/user')
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -434,10 +395,8 @@ test('remove should not remove home directory', async (): Promise<void> => {
 
 test('remove should throw VError when trash fails', async (): Promise<void> => {
   const error = new Error('Trash failed')
-  // @ts-ignore
   mockTrash.mockRejectedValue(error)
   mockHomedir.mockReturnValue('/home/user')
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -446,9 +405,7 @@ test('remove should throw VError when trash fails', async (): Promise<void> => {
 
 test('forceRemove permanently removes a directory without following symbolic links', async (): Promise<void> => {
   mockFileURLToPath.mockReturnValue('/test')
-  // @ts-ignore
   mockLstat.mockResolvedValue({ isDirectory: () => true, isSymbolicLink: () => false })
-  // @ts-ignore
   mockRm.mockResolvedValue(undefined)
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
 
@@ -459,9 +416,7 @@ test('forceRemove permanently removes a directory without following symbolic lin
 
 test('forceRemove removes a symbolic link without recursively traversing it', async (): Promise<void> => {
   mockFileURLToPath.mockReturnValue('/test-link')
-  // @ts-ignore
   mockLstat.mockResolvedValue({ isDirectory: () => false, isSymbolicLink: () => true })
-  // @ts-ignore
   mockRm.mockResolvedValue(undefined)
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
 
@@ -503,12 +458,10 @@ test('readDirWithFileTypes should read directory successfully', async (): Promis
       name: 'dir1',
     },
   ]
-  // @ts-ignore
   mockReaddir.mockResolvedValue(mockDirents)
   mockGetDirentType
     .mockReturnValueOnce(1) // File
     .mockReturnValueOnce(2) // Directory
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -523,9 +476,7 @@ test('readDirWithFileTypes should read directory successfully', async (): Promis
 
 test('readDirWithFileTypes should throw VError when directory read fails', async (): Promise<void> => {
   const error = new Error('Permission denied')
-  // @ts-ignore
   mockReaddir.mockRejectedValue(error)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -533,9 +484,7 @@ test('readDirWithFileTypes should throw VError when directory read fails', async
 })
 
 test('mkdir should create directory successfully', async (): Promise<void> => {
-  // @ts-ignore
   mockMkdir.mockResolvedValue(undefined)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -547,9 +496,7 @@ test('mkdir should create directory successfully', async (): Promise<void> => {
 
 test('mkdir should throw VError when directory creation fails', async (): Promise<void> => {
   const error = new Error('Permission denied')
-  // @ts-ignore
   mockMkdir.mockRejectedValue(error)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -557,9 +504,7 @@ test('mkdir should throw VError when directory creation fails', async (): Promis
 })
 
 test('rename should rename file successfully', async (): Promise<void> => {
-  // @ts-ignore
   mockRename.mockResolvedValue(undefined)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -572,13 +517,9 @@ test('rename should rename file successfully', async (): Promise<void> => {
 
 test('rename should use fallback rename for EXDEV error', async (): Promise<void> => {
   const error = { code: 'EXDEV' }
-  // @ts-ignore
   mockRename.mockRejectedValue(error)
-  // @ts-ignore
   mockCp.mockResolvedValue(undefined)
-  // @ts-ignore
   mockRm.mockResolvedValue(undefined)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -590,9 +531,7 @@ test('rename should use fallback rename for EXDEV error', async (): Promise<void
 
 test('rename should throw VError for other rename errors', async (): Promise<void> => {
   const error = new Error('Permission denied')
-  // @ts-ignore
   mockRename.mockRejectedValue(error)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -611,10 +550,8 @@ test('stat should get file stats successfully', async (): Promise<void> => {
     isSocket: (): boolean => false,
     isSymbolicLink: (): boolean => false,
   }
-  // @ts-ignore
   mockStat.mockResolvedValue(mockStats)
   mockGetDirentType.mockReturnValue(1) // File
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -626,9 +563,7 @@ test('stat should get file stats successfully', async (): Promise<void> => {
 })
 
 test('chmod should change file permissions successfully', async (): Promise<void> => {
-  // @ts-ignore
   mockChmod.mockResolvedValue(undefined)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -640,9 +575,7 @@ test('chmod should change file permissions successfully', async (): Promise<void
 
 test('readJson should read JSON file successfully', async (): Promise<void> => {
   const jsonContent = '{"key": "value"}'
-  // @ts-ignore
   mockReadFile.mockResolvedValue(jsonContent)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -655,10 +588,8 @@ test('readJson should read JSON file successfully', async (): Promise<void> => {
 
 test('readJson should throw FileNotFoundError for missing JSON file', async (): Promise<void> => {
   const error = new Error('ENOENT')
-  // @ts-ignore
   mockReadFile.mockRejectedValue(error)
   mockIsEnoentError.mockReturnValue(true)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -667,10 +598,8 @@ test('readJson should throw FileNotFoundError for missing JSON file', async (): 
 
 test('readJson should throw VError for invalid JSON', async (): Promise<void> => {
   const invalidJson = 'invalid json'
-  // @ts-ignore
   mockReadFile.mockResolvedValue(invalidJson)
   mockIsEnoentError.mockReturnValue(false)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
@@ -678,9 +607,7 @@ test('readJson should throw VError for invalid JSON', async (): Promise<void> =>
 })
 
 test('getFolderSize should get folder size successfully', async (): Promise<void> => {
-  // @ts-ignore
   mockGetFolderSizeInternal.mockResolvedValue(1024)
-  // @ts-ignore
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')

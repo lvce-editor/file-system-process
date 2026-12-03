@@ -1,4 +1,6 @@
+import type { MessagePort } from 'node:worker_threads'
+
 export interface PortTuple {
-  readonly port1: any
-  readonly port2: any
+  readonly port1: MessagePort
+  readonly port2: MessagePort
 }
