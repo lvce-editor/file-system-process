@@ -12,7 +12,7 @@ test('getDirentType returns correct type for file', (): void => {
     isSocket: (): boolean => false,
     isSymbolicLink: (): boolean => false,
   }
-  expect(GetDirentType.getDirentType(mockDirent as any)).toBe(DirentType.File)
+  expect(GetDirentType.getDirentType(mockDirent)).toBe(DirentType.File)
 })
 
 test('getDirentType returns correct type for directory', (): void => {
@@ -25,7 +25,7 @@ test('getDirentType returns correct type for directory', (): void => {
     isSocket: (): boolean => false,
     isSymbolicLink: (): boolean => false,
   }
-  expect(GetDirentType.getDirentType(mockDirent as any)).toBe(DirentType.Directory)
+  expect(GetDirentType.getDirentType(mockDirent)).toBe(DirentType.Directory)
 })
 
 test('getDirentType returns correct type for symlink', (): void => {
@@ -38,7 +38,7 @@ test('getDirentType returns correct type for symlink', (): void => {
     isSocket: (): boolean => false,
     isSymbolicLink: (): boolean => true,
   }
-  expect(GetDirentType.getDirentType(mockDirent as any)).toBe(DirentType.Symlink)
+  expect(GetDirentType.getDirentType(mockDirent)).toBe(DirentType.Symlink)
 })
 
 test('getDirentType returns correct type for socket', (): void => {
@@ -51,7 +51,7 @@ test('getDirentType returns correct type for socket', (): void => {
     isSocket: (): boolean => true,
     isSymbolicLink: (): boolean => false,
   }
-  expect(GetDirentType.getDirentType(mockDirent as any)).toBe(DirentType.Socket)
+  expect(GetDirentType.getDirentType(mockDirent)).toBe(DirentType.Socket)
 })
 
 test('getDirentType returns correct type for block device', (): void => {
@@ -64,7 +64,7 @@ test('getDirentType returns correct type for block device', (): void => {
     isSocket: (): boolean => false,
     isSymbolicLink: (): boolean => false,
   }
-  expect(GetDirentType.getDirentType(mockDirent as any)).toBe(DirentType.BlockDevice)
+  expect(GetDirentType.getDirentType(mockDirent)).toBe(DirentType.BlockDevice)
 })
 
 test('getDirentType returns correct type for character device', (): void => {
@@ -77,7 +77,7 @@ test('getDirentType returns correct type for character device', (): void => {
     isSocket: (): boolean => false,
     isSymbolicLink: (): boolean => false,
   }
-  expect(GetDirentType.getDirentType(mockDirent as any)).toBe(DirentType.CharacterDevice)
+  expect(GetDirentType.getDirentType(mockDirent)).toBe(DirentType.CharacterDevice)
 })
 
 test('getDirentType returns correct type for fifo', (): void => {
@@ -90,7 +90,7 @@ test('getDirentType returns correct type for fifo', (): void => {
     isSocket: (): boolean => false,
     isSymbolicLink: (): boolean => false,
   }
-  expect(GetDirentType.getDirentType(mockDirent as any)).toBe(DirentType.Fifo)
+  expect(GetDirentType.getDirentType(mockDirent)).toBe(DirentType.Fifo)
 })
 
 test('getDirentType returns unknown for unrecognized type', (): void => {
@@ -103,5 +103,5 @@ test('getDirentType returns unknown for unrecognized type', (): void => {
     isSocket: (): boolean => false,
     isSymbolicLink: (): boolean => false,
   }
-  expect(GetDirentType.getDirentType(mockDirent as any)).toBe(DirentType.Unknown)
+  expect(GetDirentType.getDirentType(mockDirent)).toBe(DirentType.Unknown)
 })

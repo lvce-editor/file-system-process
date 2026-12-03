@@ -1,7 +1,12 @@
-import type { Dirent, StatsBase } from 'node:fs'
+import type { Dirent } from 'node:fs'
 import * as DirentType from '../DirentType/DirentType.ts'
 
-export const getDirentType = (dirent: Dirent | StatsBase<number>): number => {
+type DirentKind = Pick<
+  Dirent,
+  'isBlockDevice' | 'isCharacterDevice' | 'isDirectory' | 'isFIFO' | 'isFile' | 'isSocket' | 'isSymbolicLink'
+>
+
+export const getDirentType = (dirent: DirentKind): number => {
   if (dirent.isFile()) {
     return DirentType.File
   }

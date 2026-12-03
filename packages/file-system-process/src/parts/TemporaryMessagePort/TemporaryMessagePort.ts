@@ -1,9 +1,10 @@
+import type { MessagePort } from 'node:worker_threads'
 import { RpcId, SharedProcess } from '@lvce-editor/rpc-registry'
 import type { PortTuple } from '../PortTuple/PortTuple.ts'
 import * as Assert from '../Assert/Assert.ts'
 import * as Id from '../Id/Id.ts'
 
-const ports = Object.create(null)
+const ports: Record<number, MessagePort> = Object.create(null)
 
 export const getPortTuple = async (): Promise<PortTuple> => {
   const id1 = Id.create()
@@ -19,7 +20,7 @@ export const getPortTuple = async (): Promise<PortTuple> => {
   }
 }
 
-export const handlePorts = (port1: any, port2: any, id1: number, id2: number): void => {
+export const handlePorts = (port1: MessagePort, port2: MessagePort, id1: number, id2: number): void => {
   Assert.number(id1)
   Assert.number(id2)
   Assert.object(port1)
