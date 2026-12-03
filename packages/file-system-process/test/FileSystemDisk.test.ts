@@ -1,27 +1,27 @@
-import type * as Fs from 'node:fs/promises'
 import { test, expect, jest } from '@jest/globals'
-import { constants, type BigIntStats, type Dirent, type Stats } from 'node:fs'
+import { constants } from 'node:fs'
 import { join } from 'node:path'
 
-// Mock functions
-const mockCp = jest.fn<typeof Fs.cp>()
-const mockAccess = jest.fn<(path: string, mode: number) => Promise<void>>()
+type AsyncFileSystemMock = (...args: readonly unknown[]) => Promise<unknown>
+
+// These mocks share the asynchronous call shape used by the filesystem dispatcher.
+const mockCp = jest.fn<AsyncFileSystemMock>()
+const mockAccess = jest.fn<AsyncFileSystemMock>()
 const mockReadFile = jest.fn<(path: string, encoding?: BufferEncoding) => Promise<string | Buffer>>()
 const mockWriteFile = jest.fn<(path: string, content: string, encoding?: BufferEncoding) => Promise<void>>()
-const mockReaddir =
-  jest.fn<(path: string, options: Readonly<{ withFileTypes: true }>) => Promise<readonly Omit<Dirent, 'parentPath'>[]>>()
-const mockMkdir = jest.fn<(path: string, options: Readonly<{ recursive: true }>) => Promise<void>>()
-const mockLstat = jest.fn<(path: string) => Promise<Pick<Stats, 'isDirectory' | 'isSymbolicLink'>>>()
-const mockRename = jest.fn<typeof Fs.rename>()
-const mockStat = jest.fn<(path: string) => Promise<Partial<Stats> | Partial<BigIntStats> | undefined>>()
-const mockChmod = jest.fn<typeof Fs.chmod>()
-const mockRm = jest.fn<typeof Fs.rm>()
+const mockReaddir = jest.fn<AsyncFileSystemMock>()
+const mockMkdir = jest.fn<AsyncFileSystemMock>()
+const mockLstat = jest.fn<AsyncFileSystemMock>()
+const mockRename = jest.fn<AsyncFileSystemMock>()
+const mockStat = jest.fn<(path: string) => Promise<unknown>>()
+const mockChmod = jest.fn<AsyncFileSystemMock>()
+const mockRm = jest.fn<AsyncFileSystemMock>()
 const mockFileURLToPath = jest.fn<(url: string) => string>()
 const mockHomedir = jest.fn()
-const mockTrash = jest.fn<(path: string) => Promise<void>>()
+const mockTrash = jest.fn<AsyncFileSystemMock>()
 const mockIsEnoentError = jest.fn()
 const mockGetDirentType = jest.fn()
-const mockGetFolderSizeInternal = jest.fn<(path: string) => Promise<number>>()
+const mockGetFolderSizeInternal = jest.fn<AsyncFileSystemMock>()
 
 // Setup all mocks at the top
 jest.unstable_mockModule('node:fs/promises', () => ({
