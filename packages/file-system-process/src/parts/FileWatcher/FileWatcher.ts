@@ -29,6 +29,8 @@ export const watchFile = async (socket: WatchSocket, watcherId: number, uri: str
   // TODO await promise?
   const onChange = (): void => {
     // TODO handle error
+    // The watcher receives the socket that owns this notification.
+    // eslint-disable-next-line rpc/no-manual-json-rpc-messages
     socket.send({
       jsonrpc: '2.0',
       method: 'FileSystem.executeWatchCallback',
