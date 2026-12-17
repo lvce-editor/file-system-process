@@ -6,5 +6,5 @@ test('trash is a function', () => {
 })
 
 test('trash throws error for invalid path', async () => {
-  await expect(Trash.trash('')).rejects.toThrow()
+  await expect(Trash.trash('')).rejects.toThrow('Path cannot be empty')
 })
