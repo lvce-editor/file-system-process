@@ -24,11 +24,7 @@ export const copy = async (sourceUri: string, targetUri: string): Promise<void> 
     const target = fileURLToPath(targetUri)
     await fs.cp(source, target, { recursive: true })
   } catch (error) {
-    if (
-      error &&
-      error.message &&
-      error.message.startsWith('Invalid src or dest: cp returned EINVAL (src and dest cannot be the same)')
-    ) {
+    if (error && error.message && error.message.startsWith('Invalid src or dest: cp returned EINVAL (src and dest cannot be the same)')) {
       throw new VError(`Failed to copy "${sourceUri}" to "${targetUri}": src and dest cannot be the same`)
     }
     throw new VError(error, `Failed to copy "${sourceUri}" to "${targetUri}"`)
