@@ -7,12 +7,7 @@ export const initializeMainProcessRpc = async (): Promise<void> => {
     commandMap: {},
     getPortTuple,
     async send(port) {
-      await SharedProcess.invokeAndTransfer(
-        'TemporaryMessagePort.sendToElectron',
-        port,
-        RpcId.MainProcess,
-        RpcId.FileSystemProcess,
-      )
+      await SharedProcess.invokeAndTransfer('TemporaryMessagePort.sendToElectron', port, RpcId.MainProcess, RpcId.FileSystemProcess)
     },
   })
   MainProcess.set(rpc)

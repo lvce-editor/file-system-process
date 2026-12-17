@@ -535,9 +535,7 @@ test('rename should throw VError for other rename errors', async (): Promise<voi
   mockFileURLToPath.mockImplementation((url: string): string => url.replace('file://', ''))
 
   const FileSystemDisk = await import('../src/parts/FileSystemDisk/FileSystemDisk.js')
-  await expect(FileSystemDisk.rename('file:///old.txt', 'file:///new.txt')).rejects.toThrow(
-    'Failed to rename "file:///old.txt" to "file:///new.txt"',
-  )
+  await expect(FileSystemDisk.rename('file:///old.txt', 'file:///new.txt')).rejects.toThrow('Failed to rename "file:///old.txt" to "file:///new.txt"')
 })
 
 test('stat should get file stats successfully', async (): Promise<void> => {

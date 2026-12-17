@@ -63,6 +63,6 @@ test('filesystem errors are preserved for the caller to handle', async () => {
 })
 
 test('invalid non-file URIs are rejected before filesystem access', async () => {
-  await expect(getDirectoryVersion('remote-ssh://host/workspace')).rejects.toThrow()
+  await expect(getDirectoryVersion('remote-ssh://host/workspace')).rejects.toThrow('The URL must be of scheme file')
   expect(stat).not.toHaveBeenCalled()
 })

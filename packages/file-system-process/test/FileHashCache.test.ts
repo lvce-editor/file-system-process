@@ -69,10 +69,7 @@ test('persists dirty entries atomically', async () => {
   await FileHashCache.flush()
 
   expect(mockMkdir).toHaveBeenCalledWith(cacheFolder, { recursive: true })
-  expect(mockWriteFile).toHaveBeenCalledWith(
-    temporaryPath,
-    JSON.stringify({ entries: [['/workspace/file.ts', '1:2:3:4:5', hash]], version: 1 }),
-  )
+  expect(mockWriteFile).toHaveBeenCalledWith(temporaryPath, JSON.stringify({ entries: [['/workspace/file.ts', '1:2:3:4:5', hash]], version: 1 }))
   expect(mockRename).toHaveBeenCalledWith(temporaryPath, cachePath)
 })
 

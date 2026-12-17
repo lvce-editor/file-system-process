@@ -1,10 +1,7 @@
 import type { Dirent } from 'node:fs'
 import * as DirentType from '../DirentType/DirentType.ts'
 
-type DirentKind = Pick<
-  Dirent,
-  'isBlockDevice' | 'isCharacterDevice' | 'isDirectory' | 'isFIFO' | 'isFile' | 'isSocket' | 'isSymbolicLink'
->
+type DirentKind = Pick<Dirent, 'isBlockDevice' | 'isCharacterDevice' | 'isDirectory' | 'isFIFO' | 'isFile' | 'isSocket' | 'isSymbolicLink'>
 
 export const getDirentType = (dirent: DirentKind): number => {
   if (dirent.isFile()) {

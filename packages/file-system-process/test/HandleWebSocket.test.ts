@@ -6,9 +6,9 @@ test('handleWebSocket is a function', () => {
 })
 
 test('handleWebSocket throws error for invalid handle', async () => {
-  await expect(HandleWebSocket.handleWebSocket(null, {})).rejects.toThrow()
+  await expect(HandleWebSocket.handleWebSocket(null, {})).rejects.toThrow('expected value to be of type object')
 })
 
 test('handleWebSocket throws error for invalid request', async () => {
-  await expect(HandleWebSocket.handleWebSocket({}, null)).rejects.toThrow()
+  await expect(HandleWebSocket.handleWebSocket({}, null)).rejects.toThrow('expected value to be of type object')
 })
