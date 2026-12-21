@@ -7,5 +7,5 @@ test('ExitEvent interface has correct structure', () => {
     type: 1,
   }
   expect(exitEvent.type).toBe(1)
-  expect(exitEvent.event).toEqual({})
+  expect(exitEvent.event).toStrictEqual({})
 })
