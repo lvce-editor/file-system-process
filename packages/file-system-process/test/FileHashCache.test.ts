@@ -125,7 +125,7 @@ test('serializes concurrent changes without losing entries', async () => {
   await Promise.all([firstFlush, secondFlush])
 
   expect(mockWriteFile).toHaveBeenCalledTimes(2)
-  expect(JSON.parse(writtenContents.at(-1) || '').entries).toEqual([
+  expect(JSON.parse(writtenContents.at(-1) || '').entries).toStrictEqual([
     ['/workspace/first.ts', 'first', hash],
     ['/workspace/second.ts', 'second', hash],
   ])
@@ -140,7 +140,7 @@ test('removes deleted entries from the persistent cache', async () => {
   await FileHashCache.flush()
 
   const content = mockWriteFile.mock.calls[0][1]
-  expect(JSON.parse(content).entries).toEqual([])
+  expect(JSON.parse(content).entries).toStrictEqual([])
 })
 
 test('keeps at most fifty thousand entries', async () => {

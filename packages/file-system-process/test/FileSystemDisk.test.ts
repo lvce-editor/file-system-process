@@ -195,7 +195,7 @@ test('getFileHashes should return hashes in uri order and null for missing files
 
   const result = await FileSystemDisk.getFileHashes(['file:///first.txt', 'file:///missing.txt', 'file:///second.txt'])
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     '33b90cce76cc7c91dc57b14be407ed22ceb1c0a04911b021997ec9c6d2e81e08',
     null,
     '2f5babddddb5b319348271b962fad17ff9cabc2bb2a297262e02323e06a58ad2',
@@ -235,7 +235,7 @@ test('getFileHashes reuses persisted hashes after an in-memory cache reset', asy
   const warmHashes = await FileSystemDisk.getFileHashes(['file:///workspace/file.ts'])
   FileHashCache.configure()
 
-  expect(warmHashes).toEqual(coldHashes)
+  expect(warmHashes).toStrictEqual(coldHashes)
   expect(sourceReads).toBe(1)
   expect(mockStat).toHaveBeenCalledTimes(3)
 })
@@ -470,8 +470,8 @@ test('readDirWithFileTypes should read directory successfully', async (): Promis
   expect(mockFileURLToPath).toHaveBeenCalledWith('file:///test')
   expect(mockReaddir).toHaveBeenCalledWith('/test', { withFileTypes: true })
   expect(result).toHaveLength(2)
-  expect(result[0]).toEqual({ name: 'file1.txt', type: 1 })
-  expect(result[1]).toEqual({ name: 'dir1', type: 2 })
+  expect(result[0]).toStrictEqual({ name: 'file1.txt', type: 1 })
+  expect(result[1]).toStrictEqual({ name: 'dir1', type: 2 })
 })
 
 test('readDirWithFileTypes should throw VError when directory read fails', async (): Promise<void> => {
@@ -581,7 +581,7 @@ test('readJson should read JSON file successfully', async (): Promise<void> => {
 
   expect(mockFileURLToPath).toHaveBeenCalledWith('file:///test.json')
   expect(mockReadFile).toHaveBeenCalledWith('/test.json', 'utf8')
-  expect(result).toEqual({ key: 'value' })
+  expect(result).toStrictEqual({ key: 'value' })
 })
 
 test('readJson should throw FileNotFoundError for missing JSON file', async (): Promise<void> => {
